@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>EduDLX Admin</title>
+</head>
+<body>
+<p id="wait" style="font-family:sans-serif;padding:24px">Opening admin panel…</p>
+<script src="admin-lock.js"></script>
+<script>
+/* Opens the panel only with the key created by a correct sign-in on the login page. */
+(async()=>{
+  const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+  try{
+    const key=await crypto.subtle.importKey('raw',bytes(sessionStorage.getItem('edudlx-admin-key')),'AES-GCM',false,['decrypt']);
+    const page=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes(ADMIN_LOCK.iv)},key,bytes(ADMIN_LOCK.data));
+    document.open();document.write(new TextDecoder().decode(page));document.close();
+  }catch(e){location.replace('index.html#login')}
+})();
+</script>
+</body>
+</html>
